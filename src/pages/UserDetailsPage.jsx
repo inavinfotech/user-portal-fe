@@ -13,6 +13,7 @@ import {
   Cpu
 } from 'lucide-react';
 import { cn } from '../utils/cn';
+import { LoadingScreen } from '../shared';
 
 const UserDetailsPage = () => {
   const { userId } = useParams();
@@ -35,11 +36,7 @@ const UserDetailsPage = () => {
   }, [userId]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="animate-spin text-primary-600" size={48} />
-      </div>
-    );
+    return <LoadingScreen label="Loading user profile" />;
   }
 
   if (!user) {
@@ -58,35 +55,35 @@ const UserDetailsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-4">
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-3">
           <button 
             onClick={() => navigate('/users')}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-all text-gray-500"
+            className="p-2 border border-[#EAECEF] bg-white hover:bg-gray-50 rounded-lg transition-colors text-gray-600"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </button>
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">User Profile Details</h2>
-            <p className="text-gray-500 text-sm mt-1">Viewing information and associated addresses for {user.full_name}.</p>
+            <h1 className="portal-h1">User Profile Details</h1>
+            <p className="portal-subtitle">Viewing information and associated addresses for {user.full_name}.</p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* User Info Card */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col items-center text-center">
-            <div className="w-20 h-20 rounded-full bg-primary-50 flex items-center justify-center text-primary-700 text-2xl font-bold mb-4 border-2 border-white shadow-sm">
+          <div className="bg-white rounded-xl border border-[#EAECEF] p-5 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[#F4F5F6] border border-[#EAECEF] flex items-center justify-center text-gray-800 text-xl font-semibold mb-3">
               {user.full_name?.[0]?.toUpperCase()}
             </div>
-            <h3 className="text-xl font-bold text-gray-900">{user.full_name}</h3>
+            <h2 className="portal-h2">{user.full_name}</h2>
             <div className="flex items-center gap-1.5 text-sm text-gray-500 mt-1 font-medium mb-6">
               <Mail size={14} />
               <span>{user.email}</span>
             </div>
 
-            <div className="w-full space-y-3 pt-6 border-t border-gray-100">
+            <div className="w-full space-y-3 pt-6 border-t border-[#EAECEF]">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-500 font-semibold uppercase tracking-wider text-xs">Status</span>
                 <span className={cn(
@@ -103,23 +100,23 @@ const UserDetailsPage = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">Roles & Permissions</h4>
+          <div className="bg-white rounded-xl border border-[#EAECEF] p-5">
+            <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">Roles &amp; Permissions</h4>
             <div className="flex flex-wrap gap-2">
               {user.roles?.map(role => (
-                <div key={role.id} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-100">
-                  <Shield size={14} />
-                  <span className="text-xs font-bold uppercase">{role.name}</span>
+                <div key={role.id} className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F4F5F6] text-gray-800 rounded-md border border-[#EAECEF]">
+                  <Shield size={13} />
+                  <span className="text-xs font-medium">{role.name}</span>
                 </div>
               ))}
               {(!user.roles || user.roles.length === 0) && (
-                <p className="text-gray-400 text-xs italic">No roles assigned.</p>
+                <p className="text-gray-400 text-xs">No roles assigned.</p>
               )}
             </div>
           </div>
 
           {/* Account Origin Card */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="bg-white rounded-xl border border-[#EAECEF] p-5">
             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
               <Cpu size={16} className="text-amber-600" />
               Creation & API Origin
@@ -131,7 +128,7 @@ const UserDetailsPage = () => {
                   "px-3 py-1 rounded-full text-xs font-bold uppercase",
                   user.creation_source === 'EXTERNAL_API' || user.created_by_app_id
                     ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                    : "bg-gray-100 text-gray-700 border border-gray-200"
+                    : "bg-gray-100 text-gray-700 border border-[#EAECEF]"
                 )}>
                   {user.creation_source === 'EXTERNAL_API' || user.created_by_app_id ? 'External API Key' : 'Portal Admin'}
                 </span>
@@ -145,9 +142,9 @@ const UserDetailsPage = () => {
               )}
 
               {user.created_by_app_id && (
-                <div className="flex flex-col gap-1 pt-2 border-t border-gray-100">
+                <div className="flex flex-col gap-1 pt-2 border-t border-[#EAECEF]">
                   <span className="text-gray-500 font-semibold uppercase tracking-wider text-xs">Application ID</span>
-                  <code className="px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-lg text-xs font-mono text-gray-600 break-all select-all">
+                  <code className="px-3 py-1.5 bg-gray-50 border border-[#EAECEF] rounded-lg text-xs font-mono text-gray-600 break-all select-all">
                     {user.created_by_app_id}
                   </code>
                 </div>
@@ -158,10 +155,10 @@ const UserDetailsPage = () => {
 
         {/* Addresses Section */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-50 bg-[#F9FAFB] flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                <MapPin className="text-primary-600" size={20} />
+          <div className="bg-white rounded-xl border border-[#EAECEF] overflow-hidden">
+            <div className="p-5 border-b border-[#EAECEF] bg-[#FAFAFA] flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <MapPin className="text-gray-500" size={16} />
                 Connected Addresses
               </h3>
             </div>
@@ -170,7 +167,7 @@ const UserDetailsPage = () => {
               {user.addresses && user.addresses.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {user.addresses.map((address) => (
-                    <div key={address.id} className="p-6 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-primary-200 transition-all group">
+                    <div key={address.id} className="p-6 rounded-xl border border-[#EAECEF] bg-gray-50/50 hover:border-primary-200 transition-all group">
                       <div className="flex items-start justify-between mb-3">
                         <div className="p-2 bg-white rounded-lg shadow-sm text-primary-600 group-hover:bg-primary-600 group-hover:text-white transition-colors">
                           <MapPin size={18} />
@@ -191,7 +188,7 @@ const UserDetailsPage = () => {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
+                <div className="text-center py-12 bg-gray-50/50 rounded-xl border border-dashed border-[#EAECEF]">
                   <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mx-auto mb-3">
                     <MapPin size={24} />
                   </div>

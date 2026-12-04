@@ -45,31 +45,31 @@ const Sessions = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Active Sessions</h2>
-          <p className="text-gray-500 text-sm mt-1">Monitor and manage active portal sessions across your devices.</p>
+          <h1 className="portal-h1">Active Sessions</h1>
+          <p className="portal-subtitle">Monitor and manage active portal sessions across your devices.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden divide-y divide-gray-50">
+      <div className="bg-white rounded-xl border border-[#EAECEF] overflow-hidden divide-y divide-[#EAECEF]">
         {loading ? (
-          <div className="py-16 text-center text-gray-400 font-medium italic">
+          <div className="py-16 text-center text-gray-400 text-sm">
              Loading active session list...
           </div>
         ) : sessions.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center">
-             <ShieldX className="text-gray-300 mb-3" size={48} />
-             <p className="text-gray-500 font-bold">No active sessions tracked</p>
+             <ShieldX className="text-gray-300 mb-3" size={40} />
+             <p className="text-gray-700 font-medium">No active sessions tracked</p>
              <p className="text-gray-400 text-sm mt-1">Authenticated sessions will appear here.</p>
           </div>
         ) : (
           sessions.map(sess => (
-            <div key={sess.id} className="p-6 hover:bg-gray-50/50 transition-colors">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div key={sess.id} className="p-5 hover:bg-gray-50/60 transition-colors">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600 shrink-0">
-                       {sess.user_agent?.toLowerCase().includes('mobile') ? <Smartphone size={24} /> : <Monitor size={24} />}
+                    <div className="w-10 h-10 bg-[#F4F5F6] border border-[#EAECEF] rounded-lg flex items-center justify-center text-gray-700 shrink-0">
+                       {sess.user_agent?.toLowerCase().includes('mobile') ? <Smartphone size={20} /> : <Monitor size={20} />}
                     </div>
                     <div className="space-y-2">
                        <div>
@@ -114,13 +114,13 @@ const Sessions = () => {
         )}
       </div>
       
-      <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-start gap-4">
-         <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 shrink-0">
-            <ShieldX size={20} />
+      <div className="banner-pastel-sand rounded-xl p-5 flex items-start gap-3.5">
+         <div className="w-9 h-9 bg-white/80 border border-[#E6D7B7] rounded-lg flex items-center justify-center text-gray-800 shrink-0">
+            <ShieldX size={18} />
          </div>
          <div>
-            <h3 className="text-base font-bold text-gray-900">Security Recommendation</h3>
-            <p className="text-gray-500 text-sm mt-1 leading-relaxed">
+            <h3 className="text-sm font-semibold text-gray-900">Security Recommendation</h3>
+            <p className="text-gray-600 text-xs mt-1 leading-relaxed">
                If you recognize unfamiliar devices or unexpected locations, revoke their sessions immediately to safeguard your account.
             </p>
          </div>

@@ -20,6 +20,7 @@ import {
 
 import { cn } from '../utils/cn';
 import { useNavigate } from 'react-router-dom';
+import { PaginationBar } from '../shared';
 
 const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) => {
   const [formData, setFormData] = useState({
@@ -65,19 +66,19 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-300">
-      <div className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-lg border border-gray-100 animate-in zoom-in-95 duration-300">
-        <div className="flex items-center justify-between mb-6">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div className="bg-white p-6 rounded-xl border border-[#EAECEF] w-full max-w-lg">
+        <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center">
-              {editingUser ? <Edit size={20} /> : <UserPlus size={20} />}
+            <div className="w-9 h-9 bg-[#F4F5F6] border border-[#EAECEF] text-gray-700 rounded-lg flex items-center justify-center">
+              {editingUser ? <Edit size={18} /> : <UserPlus size={18} />}
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">
-              {editingUser ? 'Edit User' : 'Configure New User'}
+            <h3 className="text-lg font-semibold text-gray-900">
+              {editingUser ? 'Edit User' : 'Create User'}
             </h3>
           </div>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all">
-            <X size={20} />
+          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-[#F4F5F6] rounded-lg transition-colors">
+            <X size={18} />
           </button>
         </div>
 
@@ -93,7 +94,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
                   type="text"
                   required
                   placeholder="John Doe"
-                  className="w-full bg-gray-50 border border-gray-200 pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
+                  className="w-full bg-gray-50 border border-[#EAECEF] pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
                   value={formData.full_name}
                   onChange={e => setFormData({...formData, full_name: e.target.value})}
                 />
@@ -110,7 +111,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
                   type="email"
                   required
                   placeholder="john@example.com"
-                  className="w-full bg-gray-50 border border-gray-200 pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
+                  className="w-full bg-gray-50 border border-[#EAECEF] pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
                   value={formData.email}
                   onChange={e => setFormData({...formData, email: e.target.value})}
                 />
@@ -129,7 +130,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
                   type="password"
                   required={!editingUser}
                   placeholder={editingUser ? 'Leave blank to keep current' : '••••••••'}
-                  className="w-full bg-gray-50 border border-gray-200 pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
+                  className="w-full bg-gray-50 border border-[#EAECEF] pl-11 pr-4 py-3 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium text-sm text-gray-900"
                   value={formData.password}
                   onChange={e => setFormData({...formData, password: e.target.value})}
                 />
@@ -148,10 +149,10 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
                     onClick={() => toggleRole(role.id)}
                     disabled={!!editingUser}
                     className={cn(
-                      "px-3.5 py-2 rounded-xl text-xs font-bold transition-all border",
+                      "px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border",
                       formData.roles.includes(role.id)
-                        ? "bg-primary-600 border-primary-600 text-white shadow-md shadow-primary-500/20"
-                        : "bg-gray-50 border-gray-200 text-gray-600 hover:border-primary-500 hover:text-primary-600",
+                        ? "bg-[#141517] border-[#141517] text-white"
+                        : "bg-white border-[#EAECEF] text-gray-600 hover:border-gray-300 hover:text-gray-900",
                       editingUser && "opacity-60 cursor-not-allowed"
                     )}
                   >
@@ -162,18 +163,18 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[#EAECEF]">
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-3 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
+              className="px-4 py-2 border border-[#EAECEF] text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 shadow-lg shadow-primary-500/20 active:scale-95 transition-all text-sm disabled:opacity-50 flex items-center justify-center gap-2"
+              className="px-5 py-2 bg-[#141517] text-white font-medium rounded-lg hover:bg-zinc-800 transition-colors text-sm disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading ? <Loader2 className="animate-spin" size={18} /> : (editingUser ? <Edit size={18} /> : <Check size={18} />)}
               {loading ? (editingUser ? 'Saving...' : 'Creating...') : (editingUser ? 'Save Changes' : 'Create User')}
@@ -194,6 +195,8 @@ const Users = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
     fetchData();
@@ -281,69 +284,77 @@ const Users = () => {
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const paginatedUsers = filteredUsers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+    <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-6.5rem)] gap-4 overflow-hidden">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Registered Users</h2>
-          <p className="text-gray-500 text-sm mt-1">Manage organization members, credentials, and access roles.</p>
+          <h1 className="portal-h1">Registered Users</h1>
+          <p className="portal-subtitle">Manage organization members, credentials, and access roles.</p>
         </div>
         <button 
           onClick={() => {
             setEditingUser(null);
             setIsModalOpen(true);
           }}
-          className="bg-primary-600 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-700 shadow-lg shadow-primary-500/20 active:scale-95 transition-all"
+          className="bg-[#141517] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-zinc-800 transition-colors self-start sm:self-auto"
         >
-          <UserPlus size={18} />
+          <UserPlus size={16} />
           <span>Add New User</span>
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-[#EAECEF] overflow-hidden">
+        <div className="shrink-0 p-4 border-b border-[#EAECEF] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" size={18} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input 
               type="text" 
               placeholder="Search users by name or email..."
-              className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all outline-none"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-[#EAECEF] rounded-lg text-sm focus:border-[#141517] transition-colors outline-none"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-100">
-            <thead className="bg-[#F9FAFB]">
+        <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+          <table className="min-w-full divide-y divide-[#EAECEF]">
+            <thead className="sticky top-0 z-10 bg-[#FAFAFA] border-b border-[#EAECEF]">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">User Details</th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Roles</th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Created Via</th>
-                <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User Details</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roles</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created Via</th>
+                <th className="px-5 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-50">
+            <tbody className="bg-white divide-y divide-[#EAECEF]">
               {loading ? (
                 <tr>
                    <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium italic">Loading user data...</td>
                 </tr>
-              ) : filteredUsers.length === 0 ? (
+              ) : paginatedUsers.length === 0 ? (
                 <tr>
                   <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium italic">No users found in portal.</td>
                 </tr>
               ) : (
-                filteredUsers.map(user => (
+                paginatedUsers.map(user => (
                   <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-700 flex items-center justify-center font-bold border border-primary-100 shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#F4F5F6] text-gray-800 flex items-center justify-center font-semibold border border-[#EAECEF] shrink-0 text-sm">
                            {user.full_name?.[0]?.toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-gray-900 leading-snug">{user.full_name}</p>
-                          <div className="flex items-center gap-1 text-xs text-gray-400 font-medium">
+                          <p className="text-sm font-medium text-gray-900 leading-snug">{user.full_name}</p>
+                          <div className="flex items-center gap-1 text-xs text-gray-500">
                             <Mail size={12} />
                             <span>{user.email}</span>
                           </div>
@@ -353,10 +364,10 @@ const Users = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-wrap gap-1.5">
                         {user.roles?.map(role => (
-                          <span key={role.id} className="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">
+                          <span key={role.id} className="px-2.5 py-0.5 bg-[#F4F5F6] text-gray-800 text-xs font-medium rounded-md border border-[#EAECEF]">
                             {role.name}
                           </span>
-                        )) || <span className="text-gray-300 italic text-xs">No roles</span>}
+                        )) || <span className="text-gray-400 text-xs">No roles</span>}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -366,7 +377,7 @@ const Users = () => {
                           <span>{user.created_by_app_name || 'External API'}</span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-full border border-gray-200 w-fit">
+                        <div className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-full border border-[#EAECEF] w-fit">
                           <UsersIcon size={14} className="text-gray-500 shrink-0" />
                           <span>Portal Admin</span>
                         </div>
@@ -403,6 +414,19 @@ const Users = () => {
             </tbody>
           </table>
         </div>
+
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={filteredUsers.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(n) => {
+            setItemsPerPage(n);
+            setCurrentPage(1);
+          }}
+          itemLabel="users"
+          loading={loading}
+        />
       </div>
 
       <UserModal 
