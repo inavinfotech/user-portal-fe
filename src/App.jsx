@@ -106,7 +106,7 @@ const App = () => {
               <Route
                 path="/sessions"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute adminOnly={true}>
                     <Layout>
                       <Sessions />
                     </Layout>
