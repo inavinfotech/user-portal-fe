@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../services/api';
 import { 
   Users as UsersIcon, 
   UserPlus, 
   Search, 
-  MoreVertical, 
+  Filter,
   Mail, 
-  Shield, 
   Trash2, 
   Edit,
   X,
@@ -20,31 +19,20 @@ import {
 
 import { cn } from '../utils/cn';
 import { useNavigate } from 'react-router-dom';
-import { PaginationBar } from '../shared';
+import { PaginationBar, useToast } from '../shared';
 
 const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) => {
-  const [formData, setFormData] = useState({
-    full_name: '',
-    email: '',
-    password: '',
-    roles: []
-  });
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      if (editingUser) {
-        setFormData({
+  const [formData, setFormData] = useState(() =>
+    editingUser
+      ? {
           full_name: editingUser.full_name || '',
           email: editingUser.email || '',
           password: '',
           roles: editingUser.roles?.map(r => r.id) || []
-        });
-      } else {
-        setFormData({ full_name: '', email: '', password: '', roles: [] });
-      }
-    }
-  }, [isOpen, editingUser]);
+        }
+      : { full_name: '', email: '', password: '', roles: [] }
+  );
+  const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -189,34 +177,62 @@ const UserModal = ({ isOpen, onClose, onSubmit, availableRoles, editingUser }) =
 
 const Users = () => {
   const navigate = useNavigate();
+  const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   const [users, setUsers] = useState([]);
+  const [totalUsers, setTotalUsers] = useState(0);
   const [availableRoles, setAvailableRoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
-    fetchData();
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    api.get('/rbac/roles')
+      .then((res) => setAvailableRoles(res.data || []))
+      .catch((error) => console.error('Failed to fetch roles', error));
   }, []);
 
-  const fetchData = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const [usersRes, rolesRes] = await Promise.all([
-        api.get('/users/'),
-        api.get('/rbac/roles')
-      ]);
-      setUsers(usersRes.data);
-      setAvailableRoles(rolesRes.data);
+      const params = {
+        skip: (currentPage - 1) * itemsPerPage,
+        limit: itemsPerPage,
+      };
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (roleFilter) params.role = roleFilter;
+      if (sourceFilter) params.creation_source = sourceFilter;
+
+      const usersRes = await api.get('/users/', { params });
+      const items = usersRes.data || [];
+      const headerTotal = Number(usersRes.headers?.['x-total-count']);
+      setUsers(items);
+      setTotalUsers(Number.isFinite(headerTotal) ? headerTotal : items.length);
     } catch (error) {
-      console.error('Failed to fetch initial data', error);
+      console.error('Failed to fetch users', error);
+      toastRef.current.error('Failed to fetch users');
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, debouncedSearch, roleFilter, sourceFilter]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const handleSubmitUser = async (formData) => {
     try {
@@ -234,7 +250,8 @@ const Users = () => {
         await api.put(`/users/${editingUser.id}`, updatePayload);
         setIsModalOpen(false);
         setEditingUser(null);
-        fetchData();
+        toast.success('User updated successfully');
+        fetchUsers();
       } else {
         // Create User Flow
         const userResponse = await api.post('/users/', {
@@ -257,10 +274,17 @@ const Users = () => {
         }
 
         setIsModalOpen(false);
-        fetchData();
+        toast.success('User created successfully');
+        fetchUsers();
       }
     } catch (error) {
-      alert(error.response?.data?.detail || 'Failed to save user');
+      const detail = error.response?.data?.detail;
+      const msg = typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((d) => d?.msg || String(d)).join('; ')
+          : 'Failed to save user';
+      toast.error(msg);
     }
   };
 
@@ -273,21 +297,22 @@ const Users = () => {
     if (!window.confirm('Are you sure you want to delete this user?')) return;
     try {
       await api.delete(`/users/${userId}`);
-      fetchData();
-    } catch (error) {
-      alert('Failed to delete user');
+      toast.success('User deleted');
+      fetchUsers();
+    } catch {
+      toast.error('Failed to delete user');
     }
   };
 
-  const filteredUsers = users.filter(user => 
-    user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const hasActiveFilters = Boolean(searchTerm || roleFilter || sourceFilter);
 
-  const paginatedUsers = filteredUsers.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const resetFilters = () => {
+    setSearchTerm('');
+    setDebouncedSearch('');
+    setRoleFilter('');
+    setSourceFilter('');
+    setCurrentPage(1);
+  };
 
   return (
     <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-6.5rem)] gap-4 overflow-hidden">
@@ -309,7 +334,7 @@ const Users = () => {
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-[#EAECEF] overflow-hidden">
-        <div className="shrink-0 p-4 border-b border-[#EAECEF] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="shrink-0 p-4 border-b border-[#EAECEF] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md group">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input 
@@ -322,6 +347,54 @@ const Users = () => {
                 setCurrentPage(1);
               }}
             />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+              <Filter size={14} className="text-gray-400" />
+            </div>
+            <select
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Filter by role"
+              className="bg-white border border-[#EAECEF] text-gray-700 text-xs font-medium rounded-lg px-3 py-2 focus:border-[#141517] outline-none cursor-pointer"
+            >
+              <option value="">All Roles</option>
+              {availableRoles.map((r) => (
+                <option key={r.id} value={r.name}>
+                  Role: {r.name}
+                </option>
+              ))}
+              <option value="none">No Role Assigned</option>
+            </select>
+
+            <select
+              value={sourceFilter}
+              onChange={(e) => {
+                setSourceFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Filter by source"
+              className="bg-white border border-[#EAECEF] text-gray-700 text-xs font-medium rounded-lg px-3 py-2 focus:border-[#141517] outline-none cursor-pointer"
+            >
+              <option value="">All Sources</option>
+              <option value="PORTAL_ADMIN">Portal Admin</option>
+              <option value="EXTERNAL_API">External API</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-gray-600 hover:text-gray-900 bg-[#F4F5F6] hover:bg-gray-200/70 rounded-lg transition-colors"
+              >
+                <X size={13} />
+                <span>Clear</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -340,12 +413,12 @@ const Users = () => {
                 <tr>
                    <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium italic">Loading user data...</td>
                 </tr>
-              ) : paginatedUsers.length === 0 ? (
+              ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium italic">No users found in portal.</td>
+                  <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium italic">No users found matching your filters.</td>
                 </tr>
               ) : (
-                paginatedUsers.map(user => (
+                users.map(user => (
                   <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
@@ -417,7 +490,7 @@ const Users = () => {
 
         <PaginationBar
           currentPage={currentPage}
-          totalItems={filteredUsers.length}
+          totalItems={totalUsers}
           itemsPerPage={itemsPerPage}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={(n) => {
@@ -429,16 +502,19 @@ const Users = () => {
         />
       </div>
 
-      <UserModal 
-        isOpen={isModalOpen} 
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingUser(null);
-        }} 
-        onSubmit={handleSubmitUser}
-        availableRoles={availableRoles}
-        editingUser={editingUser}
-      />
+      {isModalOpen && (
+        <UserModal 
+          key={editingUser?.id || 'new-user'}
+          isOpen={isModalOpen} 
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingUser(null);
+          }} 
+          onSubmit={handleSubmitUser}
+          availableRoles={availableRoles}
+          editingUser={editingUser}
+        />
+      )}
     </div>
   );
 };
